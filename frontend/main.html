@@ -11,33 +11,44 @@
 <!-- Шапка -->
 <header>
     <div class="wrap nav">
-        <div>
+        <div><!-- кнопка -->
             <a href="index.html" class="btn btn-primary">Создать презентацию</a>
         </div>
     </div>
 </header>
 
 <!-- Основа -->
-<section class="hero">
-    <div class="wrap hero-grid">
-        <div>
-            <div class="dotRam"><span class="dot"></span> LLM + PowerPoint-шаблон</div>
-            <h1><span>Презентации по вашему шаблону</span></h1>
-            <p class="lead"> Загрузите .pptx-шаблон и опишите тему будущей презентации. LLM сформирует
-                структуру и содержание слайдов, а наш сервис автоматически заполнит ваш шаблон, сохранив его оформление.
-                Экспорт в <b>PPTX</b> и
-                <b>PDF</b>.</p>
-            <div class="hero-cta">
-                <a href="index.html" class="btn btn-primary">Создать презентацию</a>
-            </div>
-            <div class="hero-meta">
-                <div><b>PPTX / PDF</b> на выходе</div>
-            </div>
-        </div>
+<section class="main">
+    <div class="wrap">
+        <div class="hero-block">
+            <div class="main-grid">
+                <div>
+                    <div class="dotRam"><span class="dot"></span> LLM + PowerPoint-шаблон</div>
+                    <h1><span>Презентации по вашему шаблону</span></h1>
+                    <p class="lead"> Загрузите .pptx-шаблон и опишите тему будущей презентации. LLM сформирует
+                        структуру и содержание слайдов, а наш сервис автоматически заполнит ваш шаблон, сохранив его оформление.
+                        Экспорт в <b>PPTX</b> и
+                        <b>PDF</b>.</p>
+                    <div class="main-cta">
+                        <a href="index.html" class="btn btn-primary">Создать презентацию</a>
+                    </div>
+                    <div class="main-meta">
+                        <div>
+                            <svg class="meta-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"
+                                      fill="none" stroke="currentColor" stroke-width="2"
+                                      stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <b>PPTX / PDF</b> на выходе
+                        </div>
+                    </div>
+                </div>
 
-        <div class="mockup">
-            <img src="https://avatars.mds.yandex.net/i?id=7d8c72071edee2e2b4caa44703175316c74134bc-7015783-images-thumbs&n=13"
-                 alt="Превью презентации">
+                <div class="mockup">
+                    <img src="https://avatars.mds.yandex.net/i?id=7d8c72071edee2e2b4caa44703175316c74134bc-7015783-images-thumbs&n=13"
+                         alt="Превью презентации">
+                </div>
+            </div>
         </div>
     </div>
 </section>
@@ -45,26 +56,28 @@
 <!-- Как делается -->
 <section id="how">
     <div class="wrap">
-        <div class="sec-head">
-            <div class="sec-kicker">Как работает</div>
-            <h2>Четыре шага до готового файла</h2>
-        </div>
-        <div class="steps">
-            <div class="step">
-                <h4>Загрузите шаблон</h4>
-                <p>Файл .pptx с мастер-слайдами, логотипом и фирменными цветами.</p>
+        <div class="steps-block">
+            <div class="sec-head">
+                <div class="sec-kicker">Как работает</div>
+                <h2>Четыре шага до готового файла</h2>
             </div>
-            <div class="step">
-                <h4>Опишите тему</h4>
-                <p>Промпт, тезисы, ссылка или документ. Укажите число слайдов и тон.</p>
-            </div>
-            <div class="step">
-                <h4>LLM собирает</h4>
-                <p>Модель пишет структуру и раскладывает контент по макетам шаблона.</p>
-            </div>
-            <div class="step">
-                <h4>Скачайте PPTX/PDF</h4>
-                <p>Проверьте, поправьте мелочи и экспортируйте в нужном формате.</p>
+            <div class="steps">
+                <div class="step">
+                    <h4>Загрузите шаблон</h4>
+                    <p>Файл .pptx с мастер-слайдами, логотипом и фирменными цветами.</p>
+                </div>
+                <div class="step">
+                    <h4>Опишите тему</h4>
+                    <p>Промпт, тезисы, ссылка или документ. Укажите число слайдов и тон.</p>
+                </div>
+                <div class="step">
+                    <h4>LLM собирает</h4>
+                    <p>Модель пишет структуру и раскладывает контент по макетам шаблона.</p>
+                </div>
+                <div class="step">
+                    <h4>Скачайте PPTX/PDF</h4>
+                    <p>Проверьте, поправьте мелочи и экспортируйте в нужном формате.</p>
+                </div>
             </div>
         </div>
     </div>
@@ -72,16 +85,11 @@
 <!-- подвал -->
 <footer>
     <div class="wrap foot">
-        <div class="devs">
-            <h3>Разработчики</h3>
-            <ul>
-                <li>Настя</li>
-                <li>Вася</li>
-                <li>Захар</li>
-                <li>Сергей</li>
-            </ul>
+        <div class="logo">VSTU</div>
+        <div class="team">
+            <div class="team-name">Команда 2</div>
+            <div class="team-year">2026</div>
         </div>
-        <div class="logo" style="font-size:16px">VSTU</div>
     </div>
 </footer>
 
