@@ -11,23 +11,37 @@
 </head>
 <body class="test-page">
 
-<header>
-    <div class="wrap nav"></div>
-</header>
-
-
 <div class="test-card">
     <h1>Генерация <span>презентации</span></h1>
     <p class="test-sub">Загрузите шаблон PowerPoint и опишите тему презентации</p>
 
-        <div class="field">
-        <label for="title">Название презентации</label>
-        <input type="text" id="title" name="title" placeholder="Например: Цифровая трансформация образования" maxlength="120">
+           <div class="field" id="field-title">
+        <label for="title">Название презентации <span class="req">*</span>
+            <span class="req-hint" id="hint-title">поле обязательно для заполнения</span>
+        </label>
+        <input type="text" id="title" name="title"
+               placeholder="Например: Цифровая трансформация образования"
+               maxlength="120" required>
+        <span class="field-error" id="err-title" hidden>Поле обязательно для заполнения</span>
     </div>
 
-    <div class="field">
-        <label for="template">Шаблон PowerPoint (.pptx)</label>
-        <input type="file" id="template" accept=".pptx">
+        <div class="field" id="field-template">
+        <label for="template">Шаблон PowerPoint (.pptx) <span class="req">*</span>
+            <span class="req-hint" id="hint-template">поле обязательно для заполнения</span>
+        </label>
+        <input type="file" id="template" accept=".pptx" required class="file-input">
+                <div class="dropzone" id="dz-template"
+             data-input="template" data-accept=".pptx"
+             tabindex="0" role="button"
+             aria-label="Выбрать или перетащить .pptx файл">
+            <svg class="dz-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"
+                      fill="none" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="dz-text">Перетащите файл <b>.pptx</b> сюда<br>или <b>нажмите для выбора</b></span>
+        </div>
+        <span class="field-error" id="err-template" hidden>Выберите .pptx-файл</span>
     </div>
 
     <div class="field">
@@ -42,37 +56,56 @@
             <div class="prompt-panel" id="pp-text">
                 <textarea id="text" rows="5" placeholder="Например: Сделай презентацию на тему ..."></textarea>
             </div>
-            <div class="prompt-panel" id="pp-file">
-                <input type="file" id="promptFile" accept=".txt">
+                        <div class="prompt-panel" id="pp-file">
+                <input type="file" id="promptFile" accept=".txt" class="file-input">
+                                <div class="dropzone" id="dz-prompt"
+                     data-input="promptFile" data-accept=".txt"
+                     tabindex="0" role="button"
+                     aria-label="Выбрать или перетащить .txt файл">
+                    <svg class="dz-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"
+                              fill="none" stroke="currentColor" stroke-width="2"
+                              stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="dz-text">Перетащите <b>.txt</b> файл с промптом сюда<br>или <b>нажмите для выбора</b></span>
+                </div>
             </div>
         </div>
     </div>
 
-    <div class="field">
+        <div class="field">
         <label for="slides">Количество слайдов</label>
-        <div class="stepper">
-            <input type="number" id="slides" name="slides" min="1" max="12" step="1" inputmode="numeric">
-        </div>
-        <span class="stepper-hint">от 1 до 12</span>
+        <select id="slides" name="slides">
+            <option value="" selected>Не указано</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10">10</option>
+            <option value="11">11</option>
+            <option value="12">12</option>
+        </select>
     </div>
 
     <div class="cta-wrap">
-        <a href="final.html" class="btn btn-primary" onclick="event.preventDefault(); sendData();">Сгенерировать</a>
+        <a href="final.html" class="btn btn-primary is-disabled"
+           id="submitBtn" aria-disabled="true"
+           onclick="event.preventDefault(); handleGenerate();">Сгенерировать</a>
     </div>
 </div>
 
 <footer>
     <div class="wrap foot">
-        <div class="devs">
-            <h3>Разработчики</h3>
-            <ul>
-                <li>Настя</li>
-                <li>Вася</li>
-                <li>Захар</li>
-                <li>Сергей</li>
-            </ul>
+        <div class="logo">VSTU</div>
+        <div class="team">
+            <div class="team-name">Команда 2</div>
+            <div class="team-year">2026</div>
         </div>
-        <div class="logo" style="font-size:16px">VSTU</div>
     </div>
 </footer>
 
