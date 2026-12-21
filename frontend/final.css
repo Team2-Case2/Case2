@@ -1,0 +1,318 @@
+/* ===== Final page (подключается после styles.css) ===== */
+
+body.final-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background:
+        radial-gradient(780px 780px at 50% -240px, rgba(255,87,43,.18), transparent 64%) #E9E7E7 no-repeat;
+}
+
+.final-main {
+    flex: 1 0 auto;
+    padding: 64px 0 48px;
+}
+
+.final-card {
+    width: calc(100% - 48px);
+    max-width: 720px;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid #dedee4;
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 20px 44px rgba(0,0,0,.10);
+    animation: finalFadeUp .6s ease-out both;
+}
+
+.final-card h1 {
+    font-size: clamp(26px, 3.4vw, 36px);
+    line-height: 1.12;
+    letter-spacing: -1.1px;
+    margin-bottom: 10px;
+    color: #30383B;
+}
+
+.final-card h1 span {
+    background: linear-gradient(135deg, #FF572B, #FF8C83);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.final-sub {
+    font-size: 15.5px;
+    color: #666;
+    margin-bottom: 32px;
+}
+
+/* ===== Progress ===== */
+.progress-wrap { display: flex; flex-direction: column; gap: 14px; }
+.progress-wrap[hidden] { display: none; }
+
+.progress-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.progress-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #30383B;
+}
+
+.progress-percent {
+    font-size: 14px;
+    font-weight: 700;
+    color: #FF572B;
+    font-variant-numeric: tabular-nums;
+}
+
+.progress-bar {
+    position: relative;
+    height: 10px;
+    background: #f0eef0;
+    border-radius: 999px;
+    overflow: hidden;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,.06);
+}
+
+.progress-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #FF572B, #FF8C83);
+    box-shadow: 0 0 12px rgba(255,87,43,.45);
+    transition: width .18s ease-out;
+}
+
+.progress-fill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
+    animation: progressShimmer 1.4s linear infinite;
+}
+
+@keyframes progressShimmer {
+    from { transform: translateX(-100%); }
+    to   { transform: translateX(100%); }
+}
+
+.progress-steps {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0;
+    margin: 8px 0 0;
+}
+
+.progress-steps li {
+    position: relative;
+    padding-left: 28px;
+    font-size: 13.5px;
+    color: #999;
+    transition: color .25s;
+}
+
+.progress-steps li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid #d8d6d8;
+    background: #fff;
+    transition: all .25s;
+    box-sizing: border-box;
+}
+
+.progress-steps li.active {
+    color: #30383B;
+    font-weight: 600;
+}
+
+.progress-steps li.active::before {
+    border-color: #FF572B;
+    box-shadow: 0 0 0 4px rgba(255,87,43,.15);
+    animation: progressPulse 1.2s ease-in-out infinite;
+}
+
+.progress-steps li.done { color: #30383B; }
+
+.progress-steps li.done::before {
+    border-color: #8ED5BD;
+    background: #8ED5BD;
+}
+
+.progress-steps li.done::after {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 50%;
+    width: 5px;
+    height: 9px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-62%) rotate(45deg);
+}
+
+@keyframes progressPulse {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(255,87,43,.15); }
+    50%      { box-shadow: 0 0 0 8px rgba(255,87,43,.05); }
+}
+
+/* ===== Result ===== */
+.result-block[hidden] { display: none; }
+
+.result-block {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    animation: finalFadeUp .5s ease-out both;
+}
+
+.result-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #8ED5BD, #5cb89a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 24px rgba(142,213,189,.5);
+    margin: 8px 0 4px;
+    animation: resultPopIn .5s cubic-bezier(.34,1.56,.64,1) both;
+}
+
+.result-icon svg { width: 36px; height: 36px; color: #fff; }
+
+@keyframes resultPopIn {
+    from { transform: scale(.6); opacity: 0; }
+    to   { transform: scale(1);  opacity: 1; }
+}
+
+.result-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #30383B;
+    margin: 0 0 6px;
+}
+
+.result-text {
+    font-size: 14.5px;
+    color: #666;
+    margin: 0;
+}
+
+.download-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.download-grid .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 15px 20px;
+    border-radius: 14px;
+    font-size: 15px;
+    text-align: center;
+}
+
+.download-grid .btn[hidden] { display: none; }
+.download-grid .btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+.download-grid .btn.is-loading { opacity: .7; pointer-events: none; }
+
+.btn-secondary {
+    background: #30383B;
+    color: #fff;
+}
+
+.btn-secondary:hover {
+    background: #444d52;
+    box-shadow: 0 8px 20px rgba(48,56,59,.35);
+    transform: translateY(-1px);
+}
+
+.btn-secondary:active {
+    background: #30383B;
+    transform: translateY(0);
+}
+
+.result-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+}
+
+.btn-ghost {
+    background: transparent;
+    color: #666;
+    padding: 10px 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.btn-ghost:hover { color: #FF572B; }
+
+/* ===== Error ===== */
+.error-block[hidden] { display: none; }
+
+.error-block { display: flex; flex-direction: column; gap: 16px; }
+
+.error-box {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 18px 20px;
+    background: #FFF0EA;
+    border: 1px solid rgba(255,87,43,.35);
+    border-radius: 14px;
+    font-size: 14.5px;
+    color: #30383B;
+    line-height: 1.5;
+}
+
+.error-box svg { width: 22px; height: 22px; color: #FF572B; flex-shrink: 0; margin-top: 2px; }
+
+@keyframes finalFadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== Адаптив ===== */
+@media (max-width: 640px) {
+    .final-card {
+        width: calc(100% - 32px);
+        padding: 26px 20px;
+        border-radius: 16px;
+    }
+    .final-main { padding: 32px 0; }
+    .download-grid { grid-template-columns: 1fr; }
+}
+
+/* ===== prefers-reduced-motion ===== */
+@media (prefers-reduced-motion: reduce) {
+    .final-card,
+    .result-block,
+    .result-icon,
+    .progress-fill,
+    .progress-fill::after,
+    .progress-steps li.active::before {
+        animation: none !important;
+    }
+    .progress-fill { transition: none; }
+}
