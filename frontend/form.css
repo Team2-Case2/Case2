@@ -4,12 +4,12 @@ body.test-page{
   min-height:100vh;
   display:flex;
   flex-direction:column;
-  background:radial-gradient(780px 780px at 50% -240px,rgba(210,71,38,.16),transparent 64%) #ededf0 no-repeat;
+  background:radial-gradient(780px 780px at 50% -240px,rgba(255,87,43,.18),transparent 64%) #E9E7E7 no-repeat;
 }
 
 .test-card{
   width:calc(100% - 48px);
-  max-width:720px;
+  max-width:960px;          /* было 720px */
   margin:56px auto;
   background:#fff;
   border:1px solid #dedee4;
@@ -23,11 +23,12 @@ body.test-page{
   line-height:1.12;
   letter-spacing:-1.1px;
   margin-bottom:10px;
+  color:#FF5719;
 }
 
 .test-sub{
   font-size:15.5px;
-  color:#5a5a63;
+  color:#666666;
   margin-bottom:32px;
 }
 
@@ -43,14 +44,14 @@ body.test-page{
   font-weight:700;
   letter-spacing:1.1px;
   text-transform:uppercase;
-  color:#5a5a63;
+  color:#666666;
 }
 
 .field input,
 .field textarea{
   width:100%;
   font:15px/1.55 inherit;
-  color:#292929;
+  color:#30383B;
   background:#fafafb;
   border:1px solid #dedee4;
   border-radius:12px;
@@ -63,38 +64,25 @@ body.test-page{
 
 .field input:focus,
 .field textarea:focus{
-  border-color:#d24726;
+  border-color:#FF572B;
   background:#fff;
-  box-shadow:0 0 0 4px rgba(210,71,38,.12);
+  box-shadow:0 0 0 4px rgba(255,87,43,.14);
 }
-
-.stepper input[type="number"]{
-  max-width:200px;
-  text-align:center;
-  font-weight:600;
-  appearance:textfield;
-  -moz-appearance:textfield;
-}
-
-.stepper input::-webkit-outer-spin-button,
-.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-
-.stepper-hint{font-size:12.5px;color:#8a8a96}
 
 .test-card .btn-primary{
   width:100%;
-  justify-content:center;
   padding:15px 24px;
   border-radius:14px;
   margin-top:4px;
+  text-align: center;
 }
 
 footer{margin-top:auto}
 
 @media (max-width:640px){
   .test-card{width:calc(100% - 32px);margin:28px auto;padding:26px 20px;border-radius:16px}
-  .stepper input[type="number"]{max-width:100%}
 }
+
 /* Переключатель промпта: текст / .txt файл */
 .prompt-block{
   position:relative;
@@ -119,17 +107,17 @@ footer{margin-top:auto}
   background:#fafafb;
   border:1px solid #dedee4;
   font:600 14px/1.2 inherit;
-  color:#5a5a63;
+  color:#666666;
   cursor:pointer;
   transition:background .2s,color .2s,border-color .2s,box-shadow .2s;
 }
 
-.prompt-block > label:hover{color:#292929}
+.prompt-block > label:hover{color:#30383B}
 
 .prompt-block > input:checked + label{
   background:#fff;
-  color:#d24726;
-  border-color:#d24726;
+  color:#FF572B;
+  border-color:#FF572B;
   box-shadow:0 2px 8px rgba(0,0,0,.06);
 }
 
@@ -141,4 +129,170 @@ footer{margin-top:auto}
 #pm-text:checked ~ #pp-text,
 #pm-file:checked ~ #pp-file{
   display:block;
+}
+
+/* Обязательные поля */
+.req { color: #FF572B; font-weight: 700; }
+
+.field-error {
+  display: block;
+  font-size: 12.5px;
+  color: #FF572B;
+}
+.field-error[hidden] { display: none; }
+
+.field.invalid input {
+  border-color: #FF572B;
+  background: #FFF0EA;
+}
+.field.invalid input:focus {
+  box-shadow: 0 0 0 4px rgba(255,87,43,.20);
+}
+
+/* Неактивная кнопка */
+.btn-primary[aria-disabled="true"],
+.btn-primary.is-disabled {
+  background: #c9c9cf;
+  color: #f2f2f4;
+  cursor: not-allowed;
+  pointer-events: none;
+  box-shadow: none;
+}
+
+/* Кнопка готова к отправке (оба поля заполнены) — мятный ореол */
+#submitBtn:not(.is-disabled) {
+  box-shadow: 0 6px 18px rgba(255,87,43,.28),
+              0 0 0 3px rgba(142,213,189,.55);
+}
+
+/* Подсказка «поле обязательно для заполнения» рядом с лейблом */
+.field label .req-hint {
+  font-weight: 500;
+  font-size: 11.5px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #FF572B;
+  opacity: .85;
+  margin-left: 6px;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .field label .req-hint { display: block; margin-left: 0; margin-top: 2px; }
+}
+.req-hint[hidden] { display: none !important; }
+/* Скрываем нативный input[type=file], оставляя его в DOM */
+.field input.file-input {
+  display: none;
+}
+
+.dropzone:hover,
+.dropzone:focus-visible {
+  background: #FFF0EA;
+  border-color: #FF7043;
+  outline: none;
+}
+
+.dropzone.dragover {
+  background: #FFE8E0;
+  border-color: #FF572B;
+  color: #30383B;
+  transform: scale(1.01);
+}
+
+/* Когда файл уже выбран — «спокойный» вид с мятной рамкой */
+.dropzone.has-file {
+  border-style: solid;
+  border-color: #8ED5BD;
+  background: #F2FBF7;
+  color: #30383B;
+}
+
+.dropzone .dz-text b {
+  color: #FF572B;
+  font-weight: 700;
+}
+
+.dropzone.has-file .dz-text b {
+  color: #30383B;
+}
+
+.dropzone .dz-text {
+  display: block;
+  word-break: break-word;
+}
+
+.dropzone {
+  display: flex;
+  flex-direction: column;    /* было просто flex */
+  align-items: center;
+  justify-content: center;
+  gap: 10px;                 /* отступ между иконкой и текстом */
+  min-height: 110px;
+  padding: 18px 16px;
+  border: 2px dashed #FF572B;
+  border-radius: 12px;
+  background: #FFF6F2;
+  text-align: center;
+  color: #666666;
+  font-size: 14px;
+  line-height: 1.45;
+  cursor: pointer;
+  transition: background .2s, border-color .2s, color .2s, transform .2s;
+  user-select: none;
+}
+.dropzone .dz-icon {
+  width: 34px;
+  height: 34px;
+  color: #FF572B;
+  flex-shrink: 0;
+  transition: color .2s, transform .2s, filter .2s;
+  filter: drop-shadow(0 0 4px rgba(255,87,43,.20));
+}
+
+.dropzone:hover .dz-icon,
+.dropzone:focus-visible .dz-icon {
+  color: #FF7043;
+  transform: translateY(-1px);
+}
+
+.dropzone.dragover .dz-icon {
+  color: #FF572B;
+  transform: translateY(-3px) scale(1.05);
+}
+
+/* Когда файл уже выбран — иконка мятная, в тон сплошной рамке */
+.dropzone.has-file .dz-icon {
+  color: #8ED5BD;
+  filter: none;
+}
+
+.test-card {
+  animation: fadeUp .6s ease-out both;
+}
+
+/* Поля внутри карточки — по очереди */
+.test-card .field:nth-of-type(1) { animation: fadeUp .5s ease-out .10s both; }
+.test-card .field:nth-of-type(2) { animation: fadeUp .5s ease-out .20s both; }
+.test-card .field:nth-of-type(3) { animation: fadeUp .5s ease-out .30s both; }
+.test-card .field:nth-of-type(4) { animation: fadeUp .5s ease-out .40s both; }
+
+/* Кнопка «Сгенерировать» — после полей */
+.cta-wrap {
+  animation: fadeUp .5s ease-out .50s both;
+}
+
+/* Подвал */
+footer {
+  animation: fadeIn .5s ease-out .40s both;
+}
+
+/* Уважаем настройки доступности */
+@media (prefers-reduced-motion: reduce) {
+  .test-card,
+  .test-card .field,
+  .cta-wrap,
+  footer {
+    animation: none;
+  }
 }
