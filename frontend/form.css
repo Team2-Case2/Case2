@@ -1,135 +1,188 @@
-/* Генерация — подключается после styles.css */
+/* ===== Базовые стили (общие) ===== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
-body.test-page{
-  min-height:100vh;
-  display:flex;
-  flex-direction:column;
-  background:radial-gradient(780px 780px at 50% -240px,rgba(255,87,43,.18),transparent 64%) #E9E7E7 no-repeat;
+body {
+  font-family: 'Inter', Arial, sans-serif;
+  background: #E9E7E7;
+  color: #30383B;
+  line-height: 1.6;
 }
 
-.test-card{
-  width:calc(100% - 48px);
-  max-width:960px;          /* было 720px */
-  margin:56px auto;
-  background:#fff;
-  border:1px solid #dedee4;
-  border-radius:20px;
-  padding:40px;
-  box-shadow:0 20px 44px rgba(0,0,0,.10);
+a { color: inherit; text-decoration: none; }
+
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+.btn {
+  display: inline-block;
+  padding: 12px 22px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 14.5px;
+  border: none;
+  cursor: pointer;
+  transition: background .2s ease, box-shadow .2s ease, transform .2s ease;
 }
 
-.test-card h1{
-  font-size:clamp(26px,3.4vw,36px);
-  line-height:1.12;
-  letter-spacing:-1.1px;
-  margin-bottom:10px;
-  color:#FF5719;
+.btn-primary { background: #FF572B; color: #fff; }
+
+.btn-primary:hover {
+  background: #FF7043;
+  box-shadow: 0 8px 20px rgba(255, 87, 43, .40),
+              0 2px 6px rgba(0, 0, 0, .12);
+  transform: translateY(-1px);
 }
 
-.test-sub{
-  font-size:15.5px;
-  color:#666666;
-  margin-bottom:32px;
+.btn-primary:active {
+  background: #FF572B;
+  box-shadow: 0 4px 10px rgba(255, 87, 43, .30);
+  transform: translateY(0);
 }
 
-.field{
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-  margin-bottom:22px;
+footer { padding: 22px 0; color: #E9E7E7; font-size: 14px; background: #30383B; }
+.foot { display: flex; justify-content: space-between; gap: 40px; flex-wrap: wrap; }
+footer .logo { color: #fff; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
-.field label{
-  font-size:12.5px;
-  font-weight:700;
-  letter-spacing:1.1px;
-  text-transform:uppercase;
-  color:#666666;
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ===== Generation page (только для form.html) ===== */
+body.test-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(780px 780px at 50% -240px, rgba(255,87,43,.18), transparent 64%) #E9E7E7 no-repeat;
+}
+
+.test-card {
+  width: calc(100% - 48px);
+  max-width: 960px;
+  margin: 56px auto 48px;
+  background: #fff;
+  border: 1px solid #dedee4;
+  border-radius: 20px;
+  padding: 40px;
+  box-shadow: 0 20px 44px rgba(0,0,0,.10);
+}
+
+.test-card h1 {
+  font-size: clamp(26px, 3.4vw, 36px);
+  line-height: 1.12;
+  letter-spacing: -1.1px;
+  margin-bottom: 10px;
+  color: #FF5719;
+}
+
+.test-sub {
+  font-size: 15.5px;
+  color: #666666;
+  margin-bottom: 32px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.field label {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: #666666;
 }
 
 .field input,
-.field textarea{
-  width:100%;
-  font:15px/1.55 inherit;
-  color:#30383B;
-  background:#fafafb;
-  border:1px solid #dedee4;
-  border-radius:12px;
-  padding:14px 16px;
-  outline:none;
-  transition:.22s;
+.field textarea {
+  width: 100%;
+  font: 15px/1.55 inherit;
+  color: #30383B;
+  background: #fafafb;
+  border: 1px solid #dedee4;
+  border-radius: 12px;
+  padding: 14px 16px;
+  outline: none;
+  transition: .22s;
 }
 
-.field textarea{min-height:132px;resize:vertical}
+.field textarea { min-height: 132px; resize: vertical; }
 
 .field input:focus,
-.field textarea:focus{
-  border-color:#FF572B;
-  background:#fff;
-  box-shadow:0 0 0 4px rgba(255,87,43,.14);
+.field textarea:focus {
+  border-color: #FF572B;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(255,87,43,.14);
 }
 
-.test-card .btn-primary{
-  width:100%;
-  padding:15px 24px;
-  border-radius:14px;
-  margin-top:4px;
+.test-card .btn-primary {
+  width: 100%;
+  padding: 15px 24px;
+  border-radius: 14px;
+  margin-top: 4px;
   text-align: center;
 }
 
-footer{margin-top:auto}
+footer { margin-top: auto; }
 
-@media (max-width:640px){
-  .test-card{width:calc(100% - 32px);margin:28px auto;padding:26px 20px;border-radius:16px}
+@media (max-width: 640px) {
+  .test-card {
+    width: calc(100% - 32px);
+    margin: 28px auto;
+    padding: 26px 20px;
+    border-radius: 16px;
+  }
 }
 
 /* Переключатель промпта: текст / .txt файл */
-.prompt-block{
-  position:relative;
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:6px;
+.prompt-block {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
 }
 
-.prompt-block > input[type="radio"]{
-  position:absolute;
-  width:0;
-  height:0;
-  opacity:0;
-  pointer-events:none;
+.prompt-block > input[type="radio"] {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 
-.prompt-block > label{
-  grid-row:1;
-  padding:11px 14px;
-  text-align:center;
-  border-radius:10px;
-  background:#fafafb;
-  border:1px solid #dedee4;
-  font:600 14px/1.2 inherit;
-  color:#666666;
-  cursor:pointer;
-  transition:background .2s,color .2s,border-color .2s,box-shadow .2s;
+.prompt-block > label {
+  grid-row: 1;
+  padding: 11px 14px;
+  text-align: center;
+  border-radius: 10px;
+  background: #fafafb;
+  border: 1px solid #dedee4;
+  font: 600 14px/1.2 inherit;
+  color: #666666;
+  cursor: pointer;
+  transition: background .2s, color .2s, border-color .2s, box-shadow .2s;
 }
 
-.prompt-block > label:hover{color:#30383B}
+.prompt-block > label:hover { color: #30383B; }
 
-.prompt-block > input:checked + label{
-  background:#fff;
-  color:#FF572B;
-  border-color:#FF572B;
-  box-shadow:0 2px 8px rgba(0,0,0,.06);
+.prompt-block > input:checked + label {
+  background: #fff;
+  color: #FF572B;
+  border-color: #FF572B;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
 }
 
-.prompt-panel{
-  grid-column:1 / -1;
-  display:none;
-}
+.prompt-panel { grid-column: 1 / -1; display: none; }
 
 #pm-text:checked ~ #pp-text,
-#pm-file:checked ~ #pp-file{
-  display:block;
-}
+#pm-file:checked ~ #pp-file { display: block; }
 
 /* Обязательные поля */
 .req { color: #FF572B; font-weight: 700; }
@@ -159,13 +212,13 @@ footer{margin-top:auto}
   box-shadow: none;
 }
 
-/* Кнопка готова к отправке (оба поля заполнены) — мятный ореол */
+/* Кнопка готова к отправке */
 #submitBtn:not(.is-disabled) {
   box-shadow: 0 6px 18px rgba(255,87,43,.28),
               0 0 0 3px rgba(142,213,189,.55);
 }
 
-/* Подсказка «поле обязательно для заполнения» рядом с лейблом */
+/* Подсказка «поле обязательно для заполнения» */
 .field label .req-hint {
   font-weight: 500;
   font-size: 11.5px;
@@ -181,10 +234,9 @@ footer{margin-top:auto}
   .field label .req-hint { display: block; margin-left: 0; margin-top: 2px; }
 }
 .req-hint[hidden] { display: none !important; }
-/* Скрываем нативный input[type=file], оставляя его в DOM */
-.field input.file-input {
-  display: none;
-}
+
+/* Скрываем нативный input[type=file] */
+.field input.file-input { display: none; }
 
 .dropzone:hover,
 .dropzone:focus-visible {
@@ -200,7 +252,6 @@ footer{margin-top:auto}
   transform: scale(1.01);
 }
 
-/* Когда файл уже выбран — «спокойный» вид с мятной рамкой */
 .dropzone.has-file {
   border-style: solid;
   border-color: #8ED5BD;
@@ -208,26 +259,16 @@ footer{margin-top:auto}
   color: #30383B;
 }
 
-.dropzone .dz-text b {
-  color: #FF572B;
-  font-weight: 700;
-}
-
-.dropzone.has-file .dz-text b {
-  color: #30383B;
-}
-
-.dropzone .dz-text {
-  display: block;
-  word-break: break-word;
-}
+.dropzone .dz-text b { color: #FF572B; font-weight: 700; }
+.dropzone.has-file .dz-text b { color: #30383B; }
+.dropzone .dz-text { display: block; word-break: break-word; }
 
 .dropzone {
   display: flex;
-  flex-direction: column;    /* было просто flex */
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;                 /* отступ между иконкой и текстом */
+  gap: 10px;
   min-height: 110px;
   padding: 18px 16px;
   border: 2px dashed #FF572B;
@@ -241,6 +282,7 @@ footer{margin-top:auto}
   transition: background .2s, border-color .2s, color .2s, transform .2s;
   user-select: none;
 }
+
 .dropzone .dz-icon {
   width: 34px;
   height: 34px;
@@ -261,38 +303,74 @@ footer{margin-top:auto}
   transform: translateY(-3px) scale(1.05);
 }
 
-/* Когда файл уже выбран — иконка мятная, в тон сплошной рамке */
 .dropzone.has-file .dz-icon {
   color: #8ED5BD;
   filter: none;
 }
 
-.test-card {
-  animation: fadeUp .6s ease-out both;
-}
+.test-card { animation: fadeUp .6s ease-out both; }
 
-/* Поля внутри карточки — по очереди */
 .test-card .field:nth-of-type(1) { animation: fadeUp .5s ease-out .10s both; }
 .test-card .field:nth-of-type(2) { animation: fadeUp .5s ease-out .20s both; }
 .test-card .field:nth-of-type(3) { animation: fadeUp .5s ease-out .30s both; }
 .test-card .field:nth-of-type(4) { animation: fadeUp .5s ease-out .40s both; }
 
-/* Кнопка «Сгенерировать» — после полей */
-.cta-wrap {
-  animation: fadeUp .5s ease-out .50s both;
-}
+.cta-wrap { animation: fadeUp .5s ease-out .50s both; }
+footer { animation: fadeIn .5s ease-out .40s both; }
 
-/* Подвал */
-footer {
-  animation: fadeIn .5s ease-out .40s both;
-}
-
-/* Уважаем настройки доступности */
 @media (prefers-reduced-motion: reduce) {
   .test-card,
   .test-card .field,
   .cta-wrap,
-  footer {
-    animation: none;
+  footer { animation: none; }
+}
+
+/* ===== Select «Количество слайдов» ===== */
+.field select {
+  width: 100%;
+  font: 15px/1.55 inherit;
+  color: #30383B;
+  background-color: #fafafb;
+  border: 1px solid #dedee4;
+  border-radius: 12px;
+  padding: 14px 42px 14px 16px;
+  outline: none;
+  cursor: pointer;
+  transition: border-color .22s, background-color .22s, box-shadow .22s;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,\<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' \fill='none' stroke='%23FF572B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'>\<polyline points='6 9 12 15 18 9'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 14px;
+}
+
+.field select:hover { border-color: #c9c9cf; background-color: #fff; }
+
+.field select:focus {
+  border-color: #FF572B;
+  background-color: #fff;
+  box-shadow: 0 0 0 4px rgba(255,87,43,.14);
+}
+
+.field select option { color: #30383B; background: #fff; }
+.field select option[value=""] { color: #8a8a92; }
+.field select::-ms-expand { display: none; }
+
+/* ===== Ряд: Количество слайдов + Формат файла ===== */
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.field-row .field { margin-bottom: 0; }
+
+@media (max-width: 640px) {
+  .field-row {
+    grid-template-columns: 1fr;
+    gap: 22px;
   }
 }
