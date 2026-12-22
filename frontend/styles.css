@@ -85,7 +85,7 @@ header::after {
 
 .main {
   position: relative;
-  padding: 96px 0 80px;
+  padding: 56px 0 48px;
   overflow: hidden;
 }
 
@@ -345,32 +345,22 @@ footer .logo {
 .steps .step:nth-child(3) { animation: fadeUp .55s ease-out .30s both; }
 .steps .step:nth-child(4) { animation: fadeUp .55s ease-out .40s both; }
 
-/* Подвал — лёгкий fade */
-footer {
-  animation: fadeIn .6s ease-out .5s both;
-}
-
 /* ===== Карточки: герой и шаги ===== */
 .hero-block,
 .steps-block {
   background: #fff;
   border: 1px solid #e8e8eb;
-  border-radius: 24px;
-  padding: 48px 40px;
+  border-radius: 20px;
+  padding: 40px;
   box-shadow:
     0 10px 30px rgba(48, 56, 59, .08),
     0 2px 6px rgba(0, 0, 0, .04);
-}
+}   
 
-/* Герой чуть плотнее — тут и так много воздуха внутри */
-.hero-block {
-  padding: 56px 48px;
-}
-
-/* На узких экранах — компактнее */
-@media (max-width: 720px) {
-  .hero-block { padding: 32px 24px; border-radius: 18px; }
-  .steps-block { padding: 32px 24px; border-radius: 18px; }
+/* было: @media (max-width: 720px) { .hero-block { padding: 32px 24px; border-radius: 18px; } … } */
+@media (max-width: 640px) {
+  .hero-block,
+  .steps-block { padding: 26px 20px; border-radius: 16px; }
 }
 
 /* ===== Scroll-triggered анимации (Chrome/Edge 115+, Firefox 110+) ===== */
@@ -411,4 +401,7 @@ footer {
       animation: none;
     }
   }
+}
+.main-cta {
+  margin-bottom: 20px;   /* отступ до строки «PPTX / PDF на выходе» */
 }
