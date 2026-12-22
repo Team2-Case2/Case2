@@ -5,24 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Готово — презентация создана</title>
     <link rel="stylesheet" href="final.css">
-    <link rel="icon" type="image/png" href="image.png">
+    <link rel="icon" type="image/svg" href="logo_svaz.svg">
 </head>
 <body class="final-page">
-
 <main class="final-main">
     <div class="final-card">
         <h1>Генерация <span>презентации</span></h1>
         <p class="final-sub" id="pageSub">Формируем слайды, заполняем макеты и готовим файлы к скачиванию</p>
-
-        <!-- Загрузка: круглый спиннер -->
         <div class="loader-wrap" id="progressWrap">
             <div class="loader" role="status" aria-live="polite" aria-label="Идёт генерация">
                 <span class="spinner"></span>
             </div>
             <p class="loader-text">Формируем слайды, заполняем макеты и готовим файлы…</p>
         </div>
-
-        <!-- Результат -->
         <div class="result-block" id="resultBlock" hidden>
             <div class="result-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -34,7 +29,6 @@
                 <p class="result-title" id="resultTitle">Презентация готова!</p>
                 <p class="result-text" id="resultText">Файлы собраны и готовы к скачиванию.</p>
             </div>
-
             <div class="download-grid">
                 <a class="btn btn-primary" id="btnPptx" href="#" hidden>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -51,13 +45,10 @@
                     <span class="btn-label">Скачать PDF</span>
                 </a>
             </div>
-
             <div class="result-actions">
                 <a href="index.html" class="btn btn-ghost">← Создать ещё одну</a>
             </div>
         </div>
-
-        <!-- Ошибка -->
         <div class="error-block" id="errorBlock" hidden>
             <div class="error-box">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -67,11 +58,10 @@
                 </svg>
                 <span id="errorText">Что-то пошло не так.</span>
             </div>
-            <a href="index.html" class="btn btn-primary" style="align-self:flex-start;">← Вернуться к генерации</a>
+            <a href="index.html" class="btn btn-primary">← Вернуться к генерации</a>
         </div>
     </div>
 </main>
-
 <footer>
     <div class="wrap foot">
         <div class="logo">VSTU</div>
@@ -81,7 +71,6 @@
         </div>
     </div>
 </footer>
-
 <script src="final.js"></script>
 </body>
 </html>
