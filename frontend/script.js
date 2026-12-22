@@ -1,3 +1,17 @@
+/* --- Извлечение текста из .txt / .docx --- */
+async function extractTextFromFile(file) {
+    const name = file.name.toLowerCase();
+    if (name.endsWith(".txt")) {
+        return await file.text();
+    }
+    if (name.endsWith(".docx")) {
+        const arrayBuffer = await file.arrayBuffer();
+        const result = await mammoth.extractRawText({ arrayBuffer });
+        return result.value;
+    }
+    throw new Error("Неподдерживаемый формат: " + file.name);
+}
+
 /* --- Сохранение данных формы в IndexedDB (переживает навигацию) --- */
 function saveFormDataToIDB(payload) {
     return new Promise((resolve, reject) => {
@@ -21,33 +35,49 @@ function saveFormDataToIDB(payload) {
 
 async function sendData() {
     const title = document.getElementById("title").value.trim();
-    const template = document.getElementById("template").files[0];
 
+    /* --- Шаблон: строго .pptx, обязателен --- */
+    const template = document.getElementById("template").files[0];
+    if (!template) { alert("Выберите шаблон .pptx!"); return; }
+    if (!template.name.toLowerCase().endsWith(".pptx")) {
+        alert("Шаблон должен быть в формате .pptx. Выбран: " + template.name);
+        return;
+    }
+
+    /* --- Промпт: необязателен --- */
     const isFileMode = document.getElementById("pm-file").checked;
     let text = "";
 
     if (isFileMode) {
         const promptFile = document.getElementById("promptFile").files[0];
-        // Промпт необязателен: если файл не выбран — text остаётся ""
         if (promptFile) {
-            text = await promptFile.text();
+            const pn = promptFile.name.toLowerCase();
+            if (!pn.endsWith(".txt") && !pn.endsWith(".docx")) {
+                alert("Файл с промптом должен быть .txt или .docx. Выбран: " + promptFile.name);
+                return;
+            }
+            try {
+                text = await extractTextFromFile(promptFile);
+            } catch (e) {
+                alert("Не удалось прочитать файл: " + e.message);
+                return;
+            }
         }
     } else {
-        // Промпт необязателен: пустое значение допустимо
         text = document.getElementById("text").value;
     }
+
+    /* Пустой промпт допустим — просто уйдёт пустая строка */
 
     const rawSlides = document.getElementById("slides").value.trim();
     let slides = null;
     if (rawSlides !== "") {
         slides = Number(rawSlides);
         if (!Number.isInteger(slides) || slides < 1 || slides > 12) {
-            alert("Введите целое число от 1 до 12!");
-            return;
+            alert("Введите целое число от 1 до 12!"); return;
         }
     }
 
-    // Никакого fetch здесь — только сохраняем и сразу уходим на final.html
     try {
         await saveFormDataToIDB({ title, template, text, slides, createdAt: Date.now() });
         window.location.href = "final.html";
@@ -116,7 +146,7 @@ async function sendData() {
     };
 })();
 
-/* --- Drag-and-drop для .pptx и .txt --- */
+/* --- Drag-and-drop для .pptx и .txt/.docx --- */
 (function () {
     function escapeHtml(s) {
         return String(s).replace(/[&<>"']/g, c => ({
