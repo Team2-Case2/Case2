@@ -5,8 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Генерация</title>
+    <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="form.css">
     <link rel="icon" type="image/png" href="image.png">
+    <!-- для чтения .docx -->
+    <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
 </head>
 <body class="test-page">
 
@@ -14,7 +17,7 @@
     <h1>Генерация <span>презентации</span></h1>
     <p class="test-sub">Загрузите шаблон PowerPoint и опишите тему презентации</p>
 
-           <div class="field" id="field-title">
+    <div class="field" id="field-title">
         <label for="title">Название презентации <span class="req">*</span>
             <span class="req-hint" id="hint-title">поле обязательно для заполнения</span>
         </label>
@@ -24,12 +27,12 @@
         <span class="field-error" id="err-title" hidden>Поле обязательно для заполнения</span>
     </div>
 
-        <div class="field" id="field-template">
+    <div class="field" id="field-template">
         <label for="template">Шаблон PowerPoint (.pptx) <span class="req">*</span>
             <span class="req-hint" id="hint-template">поле обязательно для заполнения</span>
         </label>
         <input type="file" id="template" accept=".pptx" required class="file-input">
-                <div class="dropzone" id="dz-template"
+        <div class="dropzone" id="dz-template"
              data-input="template" data-accept=".pptx"
              tabindex="0" role="button"
              aria-label="Выбрать или перетащить .pptx файл">
@@ -44,35 +47,34 @@
     </div>
 
     <div class="field">
-        <label>Промпт</label>
+        <label>Промпт <span class="opt">(необязательно)</span></label>
         <div class="prompt-block">
             <input type="radio" name="promptMode" id="pm-text" checked>
             <label for="pm-text">Ввести текст</label>
 
             <input type="radio" name="promptMode" id="pm-file">
-            <label for="pm-file">Вставить .txt файл</label>
+            <label for="pm-file">Вставить .txt / .docx файл</label>
 
             <div class="prompt-panel" id="pp-text">
                 <textarea id="text" rows="5" placeholder="Например: Сделай презентацию на тему ..."></textarea>
             </div>
-                        <div class="prompt-panel" id="pp-file">
-                <input type="file" id="promptFile" accept=".txt" class="file-input">
-                                <div class="dropzone" id="dz-prompt"
-                     data-input="promptFile" data-accept=".txt"
+            <div class="prompt-panel" id="pp-file">
+                <input type="file" id="promptFile" accept=".txt,.docx" class="file-input">
+                <div class="dropzone" id="dz-prompt"
+                     data-input="promptFile" data-accept=".txt,.docx"
                      tabindex="0" role="button"
-                     aria-label="Выбрать или перетащить .txt файл">
+                     aria-label="Выбрать или перетащить .txt или .docx файл">
                     <svg class="dz-icon" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"
                               fill="none" stroke="currentColor" stroke-width="2"
                               stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
-                    <span class="dz-text">Перетащите <b>.txt</b> файл с промптом сюда<br>или <b>нажмите для выбора</b></span>
+                    <span class="dz-text">Перетащите <b>.txt</b> или <b>.docx</b> файл с промптом сюда<br>или <b>нажмите для выбора</b></span>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="field-row">
     <div class="field">
         <label for="slides">Количество слайдов</label>
         <select id="slides" name="slides">
@@ -91,15 +93,6 @@
             <option value="12">12</option>
         </select>
     </div>
-
-    <div class="field">
-        <label for="format">Формат файла</label>
-        <select id="format" name="format">
-            <option value="pptx" selected>PPTX</option>
-            <option value="pdf">PDF</option>
-        </select>
-    </div>
-</div>
 
     <div class="cta-wrap">
         <a href="final.html" class="btn btn-primary is-disabled"
