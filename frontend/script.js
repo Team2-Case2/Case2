@@ -1,34 +1,42 @@
-async function sendData() {
-    // Название презентации
-    const title = document.getElementById("title").value.trim();
+/* --- Сохранение данных формы в IndexedDB (переживает навигацию) --- */
+function saveFormDataToIDB(payload) {
+    return new Promise((resolve, reject) => {
+        const req = indexedDB.open("presentationDB", 1);
+        req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains("formData")) {
+                db.createObjectStore("formData");
+            }
+        };
+        req.onsuccess = () => {
+            const db = req.result;
+            const tx = db.transaction("formData", "readwrite");
+            tx.objectStore("formData").put(payload, "current");
+            tx.oncomplete = () => { db.close(); resolve(); };
+            tx.onerror    = () => { db.close(); reject(tx.error); };
+        };
+        req.onerror = () => reject(req.error);
+    });
+}
 
-    // Шаблон .pptx
+async function sendData() {
+    const title = document.getElementById("title").value.trim();
     const template = document.getElementById("template").files[0];
 
-    // Режим ввода промпта
     const isFileMode = document.getElementById("pm-file").checked;
     let text = "";
 
     if (isFileMode) {
         const promptFile = document.getElementById("promptFile").files[0];
-        if (!promptFile) {
-            alert("Выберите .txt файл с промптом!");
-            return;
-        }
-        text = await promptFile.text();
-        if (!text.trim()) {
-            alert("Файл с промптом пустой!");
-            return;
+        // Промпт необязателен: если файл не выбран — text остаётся ""
+        if (promptFile) {
+            text = await promptFile.text();
         }
     } else {
+        // Промпт необязателен: пустое значение допустимо
         text = document.getElementById("text").value;
-        if (!text.trim()) {
-            alert("Введите текст!");
-            return;
-        }
     }
 
-    // Количество слайдов
     const rawSlides = document.getElementById("slides").value.trim();
     let slides = null;
     if (rawSlides !== "") {
@@ -39,31 +47,15 @@ async function sendData() {
         }
     }
 
-    const formData = new FormData();
-    formData.append("title", title);
-    formData.append("template", template);
-    formData.append("text", text);
-    if (slides !== null) formData.append("slides", slides);
-
+    // Никакого fetch здесь — только сохраняем и сразу уходим на final.html
     try {
-        const response = await fetch("http://localhost:8000/upload", {
-            method: "POST",
-            body: formData
-        });
-
-        if (!response.ok) {
-            const errText = await response.text();
-            alert("Backend вернул ошибку: " + response.status + "\n" + errText);
-            return;
-        }
-
-        const result = await response.json();
-        sessionStorage.setItem("presentationResult", JSON.stringify(result));
+        await saveFormDataToIDB({ title, template, text, slides, createdAt: Date.now() });
         window.location.href = "final.html";
-    } catch (error) {
-        alert("Ошибка подключения к Backend: " + error);
+    } catch (err) {
+        alert("Не удалось сохранить данные формы: " + err);
     }
 }
+
 /* --- Валидация обязательных полей: Название + Шаблон --- */
 (function () {
     const titleInput    = document.getElementById("title");
@@ -123,6 +115,7 @@ async function sendData() {
         sendData();
     };
 })();
+
 /* --- Drag-and-drop для .pptx и .txt --- */
 (function () {
     function escapeHtml(s) {
@@ -135,7 +128,7 @@ async function sendData() {
         const input = document.getElementById(dz.dataset.input);
         if (!input) return;
 
-                const iconEl = dz.querySelector(".dz-icon");
+        const iconEl = dz.querySelector(".dz-icon");
         const iconHTML = iconEl ? iconEl.outerHTML : "";
         const placeholderHTML = dz.innerHTML;
         const accept = dz.dataset.accept || "";
