@@ -47,12 +47,7 @@ footer .logo { color: #fff; }
   to   { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-/* ===== Final page (только для final.html) ===== */
+/* ===== Final page ===== */
 body.final-page {
     min-height: 100vh;
     display: flex;
@@ -75,7 +70,7 @@ body.final-page {
     border-radius: 20px;
     padding: 40px;
     box-shadow: 0 20px 44px rgba(0,0,0,.10);
-    animation: finalFadeUp .6s ease-out both;
+    animation: fadeUp .6s ease-out both;
 }
 
 .final-card h1 {
@@ -99,117 +94,60 @@ body.final-page {
     margin-bottom: 32px;
 }
 
-/* ===== Progress ===== */
-.progress-wrap { display: flex; flex-direction: column; gap: 14px; }
-.progress-wrap[hidden] { display: none; }
-
-.progress-head {
+/* ===== Круглый спиннер загрузки ===== */
+.loader-wrap {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    padding: 24px 0 8px;
 }
 
-.progress-label { font-size: 14px; font-weight: 600; color: #30383B; }
-.progress-percent { font-size: 14px; font-weight: 700; color: #FF572B; font-variant-numeric: tabular-nums; }
+.loader-wrap[hidden] { display: none; }
 
-.progress-bar {
+.loader {
     position: relative;
-    height: 10px;
-    background: #f0eef0;
-    border-radius: 999px;
-    overflow: hidden;
-    box-shadow: inset 0 1px 2px rgba(0,0,0,.06);
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-.progress-fill {
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 0%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #FF572B, #FF8C83);
-    box-shadow: 0 0 12px rgba(255,87,43,.45);
-    transition: width .18s ease-out;
-}
-
-.progress-fill::after {
+.loader::before {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
-    animation: progressShimmer 1.4s linear infinite;
-}
-
-@keyframes progressShimmer {
-    from { transform: translateX(-100%); }
-    to   { transform: translateX(100%); }
-}
-
-.progress-steps {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 0;
-    margin: 8px 0 0;
-}
-
-.progress-steps li {
-    position: relative;
-    padding-left: 28px;
-    font-size: 13.5px;
-    color: #999;
-    transition: color .25s;
-}
-
-.progress-steps li::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 16px;
-    height: 16px;
     border-radius: 50%;
-    border: 2px solid #d8d6d8;
-    background: #fff;
-    transition: all .25s;
-    box-sizing: border-box;
+    background: radial-gradient(circle, rgba(255,87,43,.18), transparent 65%);
+    animation: loaderPulse 2s ease-in-out infinite;
 }
 
-.progress-steps li.active {
-    color: #30383B;
-    font-weight: 600;
+.spinner {
+    position: relative;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 5px solid rgba(255,87,43,.18);
+    border-top-color: #FF572B;
+    border-right-color: #FF8C83;
+    animation: spinnerRotate .9s linear infinite;
 }
 
-.progress-steps li.active::before {
-    border-color: #FF572B;
-    box-shadow: 0 0 0 4px rgba(255,87,43,.15);
-    animation: progressPulse 1.2s ease-in-out infinite;
+@keyframes spinnerRotate {
+    to { transform: rotate(360deg); }
 }
 
-.progress-steps li.done { color: #30383B; }
-
-.progress-steps li.done::before {
-    border-color: #8ED5BD;
-    background: #8ED5BD;
+@keyframes loaderPulse {
+    0%, 100% { transform: scale(1); opacity: .9; }
+    50%      { transform: scale(1.12); opacity: .55; }
 }
 
-.progress-steps li.done::after {
-    content: "";
-    position: absolute;
-    left: 5px;
-    top: 50%;
-    width: 5px;
-    height: 9px;
-    border: solid #fff;
-    border-width: 0 2px 2px 0;
-    transform: translateY(-62%) rotate(45deg);
-}
-
-@keyframes progressPulse {
-    0%, 100% { box-shadow: 0 0 0 4px rgba(255,87,43,.15); }
-    50%      { box-shadow: 0 0 0 8px rgba(255,87,43,.05); }
+.loader-text {
+    font-size: 14px;
+    color: #666;
+    text-align: center;
+    margin: 0;
 }
 
 /* ===== Result ===== */
@@ -219,7 +157,7 @@ body.final-page {
     display: flex;
     flex-direction: column;
     gap: 20px;
-    animation: finalFadeUp .5s ease-out both;
+    animation: fadeUp .5s ease-out both;
 }
 
 .result-icon {
@@ -320,11 +258,6 @@ body.final-page {
 
 .error-box svg { width: 22px; height: 22px; color: #FF572B; flex-shrink: 0; margin-top: 2px; }
 
-@keyframes finalFadeUp {
-    from { opacity: 0; transform: translateY(16px); }
-    to   { opacity: 1; transform: translateY(0); }
-}
-
 /* ===== Адаптив ===== */
 @media (max-width: 640px) {
     .final-card {
@@ -340,10 +273,8 @@ body.final-page {
     .final-card,
     .result-block,
     .result-icon,
-    .progress-fill,
-    .progress-fill::after,
-    .progress-steps li.active::before {
+    .loader::before {
         animation: none !important;
     }
-    .progress-fill { transition: none; }
+    .spinner { animation-duration: 2.4s; }
 }
