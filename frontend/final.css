@@ -1,5 +1,58 @@
-/* ===== Final page (подключается после styles.css) ===== */
+/* ===== Базовые стили (общие) ===== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
+body {
+  font-family: 'Inter', Arial, sans-serif;
+  background: #E9E7E7;
+  color: #30383B;
+  line-height: 1.6;
+}
+
+a { color: inherit; text-decoration: none; }
+
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+.btn {
+  display: inline-block;
+  padding: 12px 22px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 14.5px;
+  border: none;
+  cursor: pointer;
+  transition: background .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+.btn-primary { background: #FF572B; color: #fff; }
+
+.btn-primary:hover {
+  background: #FF7043;
+  box-shadow: 0 8px 20px rgba(255, 87, 43, .40),
+              0 2px 6px rgba(0, 0, 0, .12);
+  transform: translateY(-1px);
+}
+
+.btn-primary:active {
+  background: #FF572B;
+  box-shadow: 0 4px 10px rgba(255, 87, 43, .30);
+  transform: translateY(0);
+}
+
+footer { padding: 22px 0; color: #E9E7E7; font-size: 14px; background: #30383B; }
+.foot { display: flex; justify-content: space-between; gap: 40px; flex-wrap: wrap; }
+footer .logo { color: #fff; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ===== Final page (только для final.html) ===== */
 body.final-page {
     min-height: 100vh;
     display: flex;
@@ -10,7 +63,7 @@ body.final-page {
 
 .final-main {
     flex: 1 0 auto;
-    padding: 64px 0 48px;
+    padding: 56px 0 48px;
 }
 
 .final-card {
@@ -57,18 +110,8 @@ body.final-page {
     gap: 12px;
 }
 
-.progress-label {
-    font-size: 14px;
-    font-weight: 600;
-    color: #30383B;
-}
-
-.progress-percent {
-    font-size: 14px;
-    font-weight: 700;
-    color: #FF572B;
-    font-variant-numeric: tabular-nums;
-}
+.progress-label { font-size: 14px; font-weight: 600; color: #30383B; }
+.progress-percent { font-size: 14px; font-weight: 700; color: #FF572B; font-variant-numeric: tabular-nums; }
 
 .progress-bar {
     position: relative;
@@ -206,11 +249,7 @@ body.final-page {
     margin: 0 0 6px;
 }
 
-.result-text {
-    font-size: 14.5px;
-    color: #666;
-    margin: 0;
-}
+.result-text { font-size: 14.5px; color: #666; margin: 0; }
 
 .download-grid {
     display: grid;
@@ -233,10 +272,7 @@ body.final-page {
 .download-grid .btn svg { width: 18px; height: 18px; flex-shrink: 0; }
 .download-grid .btn.is-loading { opacity: .7; pointer-events: none; }
 
-.btn-secondary {
-    background: #30383B;
-    color: #fff;
-}
+.btn-secondary { background: #30383B; color: #fff; }
 
 .btn-secondary:hover {
     background: #444d52;
@@ -244,10 +280,7 @@ body.final-page {
     transform: translateY(-1px);
 }
 
-.btn-secondary:active {
-    background: #30383B;
-    transform: translateY(0);
-}
+.btn-secondary:active { background: #30383B; transform: translateY(0); }
 
 .result-actions {
     display: flex;
@@ -270,7 +303,6 @@ body.final-page {
 
 /* ===== Error ===== */
 .error-block[hidden] { display: none; }
-
 .error-block { display: flex; flex-direction: column; gap: 16px; }
 
 .error-box {
@@ -300,7 +332,6 @@ body.final-page {
         padding: 26px 20px;
         border-radius: 16px;
     }
-    .final-main { padding: 32px 0; }
     .download-grid { grid-template-columns: 1fr; }
 }
 
