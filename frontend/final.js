@@ -1,111 +1,84 @@
 (function () {
     "use strict";
 
-    const raw = sessionStorage.getItem("presentationResult");
+    const progressWrap = document.getElementById("progressWrap");
+    const resultBlock  = document.getElementById("resultBlock");
+    const errorBlock   = document.getElementById("errorBlock");
+    const errorText    = document.getElementById("errorText");
+    const pageSub      = document.getElementById("pageSub");
+    const btnPptx      = document.getElementById("btnPptx");
+    const btnPdf       = document.getElementById("btnPdf");
 
-    const progressWrap    = document.getElementById("progressWrap");
-    const progressFill    = document.getElementById("progressFill");
-    const progressLabel   = document.getElementById("progressLabel");
-    const progressPercent = document.getElementById("progressPercent");
-    const progressBar     = document.getElementById("progressBar");
-    const progressSteps   = document.getElementById("progressSteps");
-    const resultBlock     = document.getElementById("resultBlock");
-    const errorBlock      = document.getElementById("errorBlock");
-    const errorText       = document.getElementById("errorText");
-    const pageSub         = document.getElementById("pageSub");
-    const btnPptx         = document.getElementById("btnPptx");
-    const btnPdf          = document.getElementById("btnPdf");
+    /* ===== IndexedDB ===== */
+    const DB_NAME = "presentationDB";
+    const DB_VERSION = 1;
+    const STORE_NAME = "formData";
+    const FORM_KEY = "current";
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    // --- Разбор ответа ---
-    let result = null;
-    if (raw) {
-        try { result = JSON.parse(raw); } catch (_) { result = null; }
-    }
-    if (!result) {
-        showError("Не удалось получить данные о презентации. Вернитесь на страницу генерации и попробуйте снова.");
-        return;
-    }
-
-    // --- Шаги прогресса ---
-    // ВАЖНО: backend отдаёт результат синхронно (sendData делает один POST и сразу редирект),
-    // поэтому прогресс — косметический. Если появится стриминг/поллинг — замените runProgress()
-    // на реальное отслеживание статуса с сервера.
-    const STEPS = [
-        { label: "Анализ темы и шаблона",           to: 22,  duration: 600 },
-        { label: "Формирование структуры слайдов",  to: 52,  duration: 700 },
-        { label: "Заполнение макетов шаблона",      to: 82,  duration: 700 },
-        { label: "Экспорт в PPTX и PDF",            to: 100, duration: 550 }
-    ];
-    const stepEls = Array.from(progressSteps.children);
-
-    function setProgress(pct) {
-        const p = Math.max(0, Math.min(100, pct));
-        progressFill.style.width = p + "%";
-        progressPercent.textContent = Math.round(p) + "%";
-        progressBar.setAttribute("aria-valuenow", String(Math.round(p)));
-    }
-
-    function runProgress() {
-        if (reducedMotion) {
-            stepEls.forEach(el => el.classList.add("done"));
-            setProgress(100);
-            progressLabel.textContent = "Готово";
-            finishAndReveal();
-            return;
-        }
-
-        let idx = 0;
-        let current = 0;
-
-        const next = () => {
-            if (idx >= STEPS.length) { finishAndReveal(); return; }
-
-            const step = STEPS[idx];
-            stepEls.forEach((el, i) => {
-                el.classList.toggle("active", i === idx);
-                el.classList.toggle("done", i < idx);
-            });
-            progressLabel.textContent = step.label;
-
-            const startVal  = current;
-            const startTime = performance.now();
-            const duration  = step.duration;
-
-            const tick = (now) => {
-                const t = Math.min((now - startTime) / duration, 1);
-                const eased = 1 - Math.pow(1 - t, 3); // ease-out cubic
-                setProgress(startVal + (step.to - startVal) * eased);
-                if (t < 1) {
-                    requestAnimationFrame(tick);
-                } else {
-                    current = step.to;
-                    idx++;
-                    setTimeout(next, 90);
+    function openDB() {
+        return new Promise((resolve, reject) => {
+            const req = indexedDB.open(DB_NAME, DB_VERSION);
+            req.onupgradeneeded = () => {
+                const db = req.result;
+                if (!db.objectStoreNames.contains(STORE_NAME)) {
+                    db.createObjectStore(STORE_NAME);
                 }
             };
-            requestAnimationFrame(tick);
-        };
-
-        setTimeout(next, 250);
-    }
-
-    function finishAndReveal() {
-        stepEls.forEach(el => {
-            el.classList.remove("active");
-            el.classList.add("done");
+            req.onsuccess = () => resolve(req.result);
+            req.onerror   = () => reject(req.error);
         });
-        progressLabel.textContent = "Готово";
-        setProgress(100);
-
-        setTimeout(() => {
-            progressWrap.hidden = true;
-            revealResult(result);
-        }, 350);
     }
 
-    // --- Извлечение URL из ответа backend (устойчиво к разным форматам) ---
+    async function loadFormData() {
+        const db = await openDB();
+        try {
+            return await new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, "readonly");
+                const req = tx.objectStore(STORE_NAME).get(FORM_KEY);
+                req.onsuccess = () => resolve(req.result || null);
+                req.onerror   = () => reject(req.error);
+            });
+        } finally {
+            db.close();
+        }
+    }
+
+    async function clearFormData() {
+        const db = await openDB();
+        try {
+            await new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, "readwrite");
+                tx.objectStore(STORE_NAME).delete(FORM_KEY);
+                tx.oncomplete = () => resolve();
+                tx.onerror    = () => reject(tx.error);
+            });
+        } finally {
+            db.close();
+        }
+    }
+
+    /* ===== Загрузка на backend ===== */
+    async function uploadPresentation(payload) {
+        const formData = new FormData();
+        formData.append("title", payload.title);
+        formData.append("template", payload.template);
+        formData.append("text", payload.text);
+        if (payload.slides !== null && payload.slides !== undefined) {
+            formData.append("slides", payload.slides);
+        }
+
+        const response = await fetch("http://localhost:8000/upload", {
+            method: "POST",
+            body: formData
+        });
+        if (!response.ok) {
+            const errText = await response.text();
+            throw new Error("Backend вернул ошибку: " + response.status + "\n" + errText);
+        }
+        return response.json();
+    }
+
+    /* ===== Разбор ответа backend ===== */
     function tryVal(v) {
         if (typeof v === "string" && v.trim()) return v.trim();
         if (v && typeof v === "object") {
@@ -119,7 +92,6 @@
         depth = depth || 0;
         if (!obj || typeof obj !== "object" || depth > 3) return null;
 
-        // 1) Прямые ключи
         const directKeys = [
             type, type + "_url", type + "Url", type + "URL",
             type + "_path", type + "Path"
@@ -131,7 +103,6 @@
             }
         }
 
-        // 2) Вложенные контейнеры
         const nestedKeys = ["result", "data", "payload", "presentation"];
         for (const k of nestedKeys) {
             if (obj[k] && obj[k] !== obj) {
@@ -140,7 +111,6 @@
             }
         }
 
-        // 3) files: массив или объект
         if (obj.files) {
             if (Array.isArray(obj.files)) {
                 for (const f of obj.files) {
@@ -162,7 +132,6 @@
             }
         }
 
-        // 4) links / urls
         const links = obj.links || obj.urls;
         if (links && typeof links === "object") {
             for (const k of [type, type + "_url"]) {
@@ -172,14 +141,12 @@
                 }
             }
         }
-
         return null;
     }
 
     function normalizeUrl(u) {
         if (!u) return null;
         if (/^(https?:|blob:|data:)/i.test(u)) return u;
-        // Относительный путь считаем от backend
         const base = "http://localhost:8000";
         return base + (u.startsWith("/") ? u : "/" + u);
     }
@@ -193,6 +160,7 @@
         return (clean || "presentation") + "." + ext;
     }
 
+    /* ===== Показ результата ===== */
     function revealResult(res) {
         const pptxUrl = normalizeUrl(pickUrl(res, "pptx"));
         const pdfUrl  = normalizeUrl(pickUrl(res, "pdf"));
@@ -212,7 +180,6 @@
             any = true;
         }
 
-        // Один общий файл (zip / единственный pptx)
         if (!any) {
             const single = normalizeUrl(
                 pickUrl(res, "file") ||
@@ -244,6 +211,7 @@
             });
         });
 
+        progressWrap.hidden = true;
         resultBlock.hidden = false;
         pageSub.textContent = "Файлы собраны — можно скачивать";
     }
@@ -266,7 +234,6 @@
                 a.remove();
             }, 1500);
         } catch (err) {
-            // Фолбэк — прямая навигация (pptx скачается, pdf откроется во вкладке)
             window.location.href = url;
         } finally {
             btn.classList.remove("is-loading");
@@ -281,6 +248,42 @@
         pageSub.textContent = "Не удалось завершить генерацию";
     }
 
-    // --- Старт ---
-    runProgress();
+    /* ===== Старт ===== */
+    (async function start() {
+        const cached = sessionStorage.getItem("presentationResult");
+
+        let payload = null;
+        try {
+            payload = await loadFormData();
+        } catch (_) {
+            payload = null;
+        }
+
+        if (!payload) {
+            if (cached) {
+                try {
+                    const result = JSON.parse(cached);
+                    revealResult(result);
+                    return;
+                } catch (_) { /* идём к ошибке */ }
+            }
+            showError("Не удалось получить данные формы. Вернитесь на страницу генерации и попробуйте снова.");
+            return;
+        }
+
+        // Показываем спиннер (он уже виден по умолчанию), отправляем запрос
+        progressWrap.hidden = false;
+        resultBlock.hidden  = true;
+        errorBlock.hidden   = true;
+
+        uploadPresentation(payload)
+            .then(result => {
+                sessionStorage.setItem("presentationResult", JSON.stringify(result));
+                clearFormData().catch(() => {});
+                revealResult(result);
+            })
+            .catch(err => {
+                showError(err && err.message ? err.message : "Ошибка подключения к Backend");
+            });
+    })();
 })();
