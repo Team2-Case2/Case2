@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Готово — презентация создана</title>
-    <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="final.css">
     <link rel="icon" type="image/png" href="image.png">
 </head>
@@ -15,22 +14,12 @@
         <h1>Генерация <span>презентации</span></h1>
         <p class="final-sub" id="pageSub">Формируем слайды, заполняем макеты и готовим файлы к скачиванию</p>
 
-        <!-- Прогресс -->
-        <div class="progress-wrap" id="progressWrap">
-            <div class="progress-head">
-                <span class="progress-label" id="progressLabel">Инициализация…</span>
-                <span class="progress-percent" id="progressPercent">0%</span>
+        <!-- Загрузка: круглый спиннер -->
+        <div class="loader-wrap" id="progressWrap">
+            <div class="loader" role="status" aria-live="polite" aria-label="Идёт генерация">
+                <span class="spinner"></span>
             </div>
-            <div class="progress-bar" role="progressbar"
-                 aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
-                <div class="progress-fill" id="progressFill"></div>
-            </div>
-            <ul class="progress-steps" id="progressSteps" aria-live="polite">
-                <li>Анализ темы и шаблона</li>
-                <li>Формирование структуры слайдов</li>
-                <li>Заполнение макетов шаблона</li>
-                <li>Экспорт в PPTX и PDF</li>
-            </ul>
+            <p class="loader-text">Формируем слайды, заполняем макеты и готовим файлы…</p>
         </div>
 
         <!-- Результат -->
