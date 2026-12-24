@@ -123,6 +123,25 @@ def _repair(base, outline, spec, result):
             raise ServiceError(f"Модель не заполнила все блоки слайда {s['n']}. Повторите генерацию.")
 
 
+def suggest_count(title: str, wishes: str) -> int:
+    """Режим «Автоматическая генерация»: модель сама решает, сколько нужно слайдов."""
+    limit = config.MAX_SLIDES
+    if config.LLM_PROVIDER == "mock":
+        return min(5, limit)
+    result = _ask({
+        "title": title, "wishes": wishes,
+        "task": f"Реши, сколько слайдов нужно для этой темы, и перечисли их. От 1 до {limit}, "
+                "считая титульный и выводы. Число зависит от объёма и сложности материала: "
+                "короткой теме хватит нескольких слайдов, подробной нужно больше. "
+                "Один слайд — одна мысль, не добавляй слайды ради количества.",
+        "answer_format": {"slides": [{"n": 1, "heading": "..."}]},
+    })
+    count = sum(isinstance(s, dict) for s in result["slides"])
+    if not count:
+        raise ServiceError("Модель не смогла определить число слайдов. Попробуйте ещё раз.")
+    return min(count, limit)
+
+
 def generate(title: str, wishes: str, spec: list) -> dict:
     """spec: [{n, role, slots:[...], need_image}] -> {n: {heading, thesis, slots, image_prompt}}"""
     if config.LLM_PROVIDER == "mock":

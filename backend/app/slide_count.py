@@ -1,4 +1,4 @@
-"""Сколько слайдов делать: поле формы -> число из промпта -> число слайдов шаблона."""
+"""Сколько слайдов делать: поле формы -> число из промпта -> решает модель."""
 import re
 
 from . import config
@@ -14,7 +14,7 @@ _WORDS = [
     "двадцать|двадцати|twenty",
 ]
 VALUES = {word: n for n, group in enumerate(_WORDS, 1) for word in group.split("|")}
-NUM = r"(?:\d{1,3}|\b(?:%s)\b)" % "|".join(sorted(VALUES, key=len, reverse=True))
+NUM = r"(?:\d+|\b(?:%s)\b)" % "|".join(sorted(VALUES, key=len, reverse=True))
 
 # «количество слайдов: 8», «slides: 8»
 LABELED = re.compile(
@@ -32,13 +32,31 @@ TOTAL = re.compile(r"(?:презентаци\w*(?:\s+(?:на|из|в))?|всег
                    r"сделай|создай|нужн\w+|make|create)\s*(?:ровно\s+|exactly\s+)?(?:от\s+)?$")
 
 
+# Десятки и сотня словами: «двадцать пять», «пятидесяти», «thirty-five»
+_TENS = [
+    "двадцать|двадцати|twenty", "тридцать|тридцати|thirty", "сорок|сорока|forty",
+    "пятьдесят|пятидесяти|fifty", "шестьдесят|шестидесяти|sixty",
+    "семьдесят|семидесяти|seventy", "восемьдесят|восьмидесяти|eighty",
+    "девяносто|девяноста|ninety", "сто|ста|hundred",
+]
+TENS = {word: n * 10 for n, group in enumerate(_TENS, 2) for word in group.split("|")}
+_UNITS = "|".join(sorted((w for w, n in VALUES.items() if n <= 9), key=len, reverse=True))
+COMPOUND = re.compile(
+    rf"\b({'|'.join(TENS)})\b(?:[\s-]+({_UNITS})\b)?")
+
+
+def _digits(text):
+    """Заменяет составные числительные цифрами: «двадцать пять» -> «25»."""
+    return COMPOUND.sub(lambda m: str(TENS[m[1]] + VALUES.get(m[2], 0)), text)
+
+
 def _value(token):
     return int(token) if token.isdigit() else VALUES[token]
 
 
 def from_prompt(text: str) -> int | None:
     """Общее число слайдов из промпта или None, если оно не названо однозначно."""
-    text = text.lower().replace("ё", "е")
+    text = _digits(text.lower().replace("ё", "е"))
     labeled = LABELED.findall(text)
     if labeled:
         return _value(labeled[-1]) or None
@@ -47,7 +65,8 @@ def from_prompt(text: str) -> int | None:
         number, noun = _value(match[1]), match[2]
         before = text[max(0, match.start() - 40):match.start()]
         # «на 3 слайде», «3 слайд сделай таблицей» — это номер слайда
-        if not number or (noun in ("слайд", "slide") and number != 1 and "-" not in match[0]):
+        if not number or (noun in ("слайд", "slide") and 1 < number <= config.MAX_SLIDES
+                          and "-" not in match[0]):
             continue
         if PARTIAL.search(before):
             continue
@@ -58,8 +77,8 @@ def from_prompt(text: str) -> int | None:
     return weak[0] if len(set(weak)) == 1 else None
 
 
-def resolve(form_count: int | None, wishes: str, template_total: int, warnings: list) -> int:
-    """Итоговое число слайдов, всегда от 1 до MAX_SLIDES."""
+def resolve(form_count: int | None, wishes: str, warnings: list) -> int | None:
+    """Число слайдов, заданное пользователем (от 1 до MAX_SLIDES), или None — решает модель."""
     limit = config.MAX_SLIDES
     wanted = from_prompt(wishes)
     if form_count:
@@ -67,12 +86,8 @@ def resolve(form_count: int | None, wishes: str, template_total: int, warnings: 
             warnings.append(f"В промпте указано {wanted} слайдов, в поле — {form_count}. "
                             "Использовано значение из поля.")
         return form_count          # диапазон уже проверен в main.py
-    if wanted:
-        if wanted > limit:
-            warnings.append(f"В промпте указано слайдов: {wanted}. Максимум — {limit}, "
-                            f"создано {limit}.")
-        return min(wanted, limit)
-    if template_total > limit:
-        warnings.append(f"Слайдов в шаблоне: {template_total}. Максимум для генерации — {limit}, "
-                        "поэтому отобраны наиболее подходящие.")
-    return min(template_total, limit)
+    if wanted and wanted > limit:
+        warnings.append(f"В промпте указано слайдов: {wanted}. Максимум — {limit}, "
+                        f"создано {limit}.")
+        return limit
+    return wanted

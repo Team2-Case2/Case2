@@ -47,7 +47,7 @@ def build(data: bytes, title: str, wishes: str, count: int | None):
     """Возвращает (байты pptx, число слайдов, предупреждения)."""
     prs = template.load_template(data)
     infos, warnings = template.analyze(prs), []
-    count = slide_count.resolve(count, wishes, len(infos) or 5, warnings)
+    count = slide_count.resolve(count, wishes, warnings) or llm.suggest_count(title, wishes)
     if not any(i.slots for i in infos):
         infos = _fallback_prototypes(prs, warnings)
 

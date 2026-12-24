@@ -17,8 +17,7 @@ def _final_score(s, title):
 
 
 def plan(infos, count):
-    """Возвращает список (роль, SlideInfo) длиной ровно count (None = авто)."""
-    count = count or len(infos)
+    """Возвращает список (роль, SlideInfo) длиной ровно count."""
     agenda = next((s for s in infos if s.role == "agenda"), None)
     if count == len(infos):
         chosen = list(infos)                       # сценарий 1: порядок сохраняется
