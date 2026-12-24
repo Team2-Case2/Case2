@@ -100,7 +100,10 @@ def upload(title: str = Form(...), template: UploadFile = File(...), text: str =
 @app.get("/health")
 def health():
     soffice = pdf.find_soffice() if config.ENABLE_PDF else None
-    return {"status": "ok", "pdf": bool(soffice), "soffice": soffice}
+    # Только локальная проверка настроек: платных запросов здесь нет, ключи не показываем
+    return {"status": "ok", "pdf": bool(soffice), "soffice": soffice,
+            "text_ai": config.TEXT.problem() or "настроен",
+            "image_ai": config.IMAGE.problem() or "настроен"}
 
 
 @app.get("/files/{job}/{name}")

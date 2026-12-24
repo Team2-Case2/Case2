@@ -153,7 +153,7 @@
     }
 
     @media (prefers-reduced-motion:reduce) {
-        .main-grid>div:first-child,.mockup,.mockup::before,.sec-head,.steps .step,.dot,footer {
+        .main-grid>div:first-child,.mockup,.mockup::before,.sec-head,.steps .step,.dot{
             animation: none;
         }
     }
@@ -283,7 +283,7 @@
         padding: 22px 0;
         color: #E9E7E7;
         font-size: 14px;
-        background: #30383B;
+        background: #202124;
     }
 
     .foot {
@@ -403,7 +403,7 @@
     }
 
     @supports (animation-timeline:view()) {
-        .sec-head,.steps .step:nth-child(1),.steps .step:nth-child(2),.steps .step:nth-child(3),.steps .step:nth-child(4),footer {
+        .sec-head,.steps .step:nth-child(1),.steps .step:nth-child(2),.steps .step:nth-child(3),.steps .step:nth-child(4){
             animation: fadeUp linear both;
             animation-timeline: view();
             animation-range: entry 0% cover 30%;
@@ -423,9 +423,6 @@
         }
         .sec-head {
             animation-range: entry 0% cover 25%;
-        }
-        footer {
-            animation-range: entry 0% cover 35%;
         }
         @media (prefers-reduced-motion:reduce) {
             .sec-head,.steps .step,footer {

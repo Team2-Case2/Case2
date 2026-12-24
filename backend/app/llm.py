@@ -1,12 +1,13 @@
-"""YandexGPT: сначала общий план, затем тексты блоков порциями."""
+"""Текстовая модель: сначала общий план, затем тексты блоков порциями."""
 import json
-import time
+import logging
+import re
 from datetime import date
 
-import httpx
-
-from . import config
+from . import ai_client, config
 from .errors import ServiceError
+
+log = logging.getLogger(__name__)
 
 SYSTEM = (
     "Ты составляешь презентации. Пиши на языке запроса пользователя (по умолчанию на русском), "
@@ -19,48 +20,53 @@ SYSTEM = (
 )
 
 
-def yandex_post(url, payload, timeout=90, attempts=3):
-    if not (config.API_KEY and config.FOLDER_ID):
-        raise ServiceError("Не заданы YANDEX_API_KEY и YANDEX_FOLDER_ID (см. .env.example).")
-    headers = {"Authorization": f"Api-Key {config.API_KEY}", "x-folder-id": config.FOLDER_ID,
-               "OpenAI-Project": config.FOLDER_ID}
-    error = ""
-    for attempt in range(attempts):
+def _content(choice) -> str:
+    content = (choice.get("message") or {}).get("content")
+    if isinstance(content, list):               # часть провайдеров отдаёт список блоков
+        content = "".join(str(p.get("text", "")) for p in content if isinstance(p, dict))
+    return content if isinstance(content, str) else ""
+
+
+def _parse(raw: str) -> dict | None:
+    """Достаёт JSON со slides из ответа с пояснениями, ```-блоками или <think>."""
+    raw = re.sub(r"<think>.*?</think>", "", raw, flags=re.S)
+    decoder = json.JSONDecoder()
+    for match in re.finditer(r"\{", raw):
         try:
-            resp = httpx.post(url, json=payload, headers=headers, timeout=timeout)
-        except httpx.HTTPError as exc:
-            error = str(exc)
-        else:
-            if resp.status_code == 200:
-                return resp.json()
-            error = f"HTTP {resp.status_code}: {resp.text[:300]}"
-            if resp.status_code != 429 and resp.status_code < 500:
-                break
-        if attempt + 1 < attempts:
-            time.sleep(2 ** attempt)
-    raise ServiceError(f"Ошибка Yandex AI Studio. {error}")
+            value, _ = decoder.raw_decode(raw, match.start())
+        except (ValueError, RecursionError):
+            continue
+        if isinstance(value, dict) and isinstance(value.get("slides"), list):
+            return value
+    return None
 
 
 def _ask(task: dict) -> dict:
-    payload = {
-        "modelUri": f"gpt://{config.FOLDER_ID}/{config.GPT_MODEL}",
-        "completionOptions": {"stream": False, "temperature": 0.4, "maxTokens": "6000"},
-        "messages": [{"role": "system", "text": SYSTEM},
-                     {"role": "user", "text": json.dumps(task, ensure_ascii=False)}],
-        "jsonObject": True,
-    }
+    messages = [{"role": "system", "content": SYSTEM},
+                {"role": "user", "content": json.dumps(task, ensure_ascii=False)}]
+    truncated = False
     for _ in range(2):
-        data = yandex_post(config.GPT_URL, payload)
+        data = ai_client.post(config.TEXT, "/chat/completions", {
+            "model": config.TEXT.model, "messages": messages, "temperature": 0.4,
+            "max_tokens": config.TEXT_MAX_TOKENS, "response_format": {"type": "json_object"},
+        })
         try:
-            alt = data["result"]["alternatives"][0]
-            if alt.get("status") == "ALTERNATIVE_STATUS_CONTENT_FILTER":
-                raise ServiceError("Модель отказалась отвечать на этот запрос. Переформулируйте тему.")
-            raw = alt["message"]["text"]
-            result = json.loads(raw[raw.index("{"): raw.rindex("}") + 1])
-            if isinstance(result.get("slides"), list):
-                return result
-        except (KeyError, IndexError, ValueError, AttributeError):
-            pass
+            choice = data["choices"][0]
+            finish = choice.get("finish_reason")
+            refused = finish == "content_filter" or (choice.get("message") or {}).get("refusal")
+            raw = _content(choice)
+        except (KeyError, IndexError, TypeError, AttributeError):
+            log.warning("Неожиданный ответ: %s", str(data)[:500])
+            continue
+        if refused:
+            raise ServiceError("Модель отказалась отвечать на этот запрос. Переформулируйте тему.")
+        result = _parse(raw)
+        if result:
+            return result
+        truncated = finish == "length"
+        log.warning("Неверный формат (finish_reason=%s): %s", finish, raw[:300])
+    if truncated:
+        raise ServiceError("Ответ модели обрезан по длине. Увеличьте TEXT_MAX_TOKENS.")
     raise ServiceError("Модель вернула ответ в неверном формате. Попробуйте ещё раз.")
 
 

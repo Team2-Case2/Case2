@@ -22,7 +22,15 @@
         const body = new FormData();
         Object.entries({ title, template, text, slides }).forEach(([k, v]) => v != null && body.append(k, v));
         const res = await fetch(API + "/upload", { method: "POST", body });
-        if (!res.ok) throw new Error("Backend вернул ошибку: " + res.status + "\n" + await res.text());
+        if (!res.ok){
+            const raw= ((await res.text()).trim());
+            let reason=raw;
+            try {
+                reason=JSON.parse(raw).detail || raw;
+            }catch {/* не JSON - оставляем как есть */}
+            reason=String(reason).replace(/\s*\[.*$/,"").replace(/\.\s*$/,"").trim();
+            throw new Error(reason|| "Ошибка запроса к Backend");
+        }
         return res.json();
     }
 
@@ -56,7 +64,7 @@
         }
         $("progressWrap").hidden = true;
         $("resultBlock").hidden = false;
-        $("pageSub").textContent = "Файлы собраны — можно скачивать";
+        $("pageSub").textContent = "";
     }
 
     function fail(message) {

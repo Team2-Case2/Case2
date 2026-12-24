@@ -1,5 +1,6 @@
 """Полный цикл: шаблон -> план -> тексты и картинки -> готовый pptx."""
 import io
+import logging
 from datetime import date
 
 from pptx.enum.shapes import PP_PLACEHOLDER as PH
@@ -7,6 +8,8 @@ from pptx.enum.shapes import PP_PLACEHOLDER as PH
 from . import config, fixed, images, llm, pptx_ops, slide_count, template
 from .errors import UserError
 from .planner import plan
+
+log = logging.getLogger(__name__)
 
 
 def _fallback_prototypes(prs, warnings):
@@ -106,15 +109,20 @@ def build(data: bytes, title: str, wishes: str, count: int | None):
 
     if wanted and config.ENABLE_IMAGES and config.LLM_PROVIDER != "mock":
         batch = wanted[:config.MAX_IMAGES]
-        pictures = images.generate_many([(p, s.width, s.height) for _, s, p in batch])
+        pictures, problem = images.generate_many([(p, s.width, s.height) for _, s, p in batch])
         failed = 0
         for (slide, shape, _), picture in zip(batch, pictures):
-            if picture:
+            if not picture:
+                failed += 1
+                continue
+            try:
                 pptx_ops.put_picture(slide, shape, picture)
-            else:
+            except Exception:           # картинка не должна ломать готовую презентацию
+                log.exception("Не удалось вставить картинку")
                 failed += 1
         if failed or len(wanted) > len(batch):
-            warnings.append("Часть картинок осталась из шаблона (ошибка генерации или лимит).")
+            warnings.append("Часть картинок осталась из шаблона (ошибка генерации или лимит)."
+                            + (f" {problem}" if problem else ""))
 
     pptx_ops.arrange(prs, slides)
     out = io.BytesIO()

@@ -1,5 +1,8 @@
+import json
 import os
 from pathlib import Path
+
+from .ai_client import Endpoint
 
 try:
     from dotenv import load_dotenv
@@ -14,13 +17,50 @@ def _flag(name: str, default: str = "true") -> bool:
     return os.getenv(name, default).strip().lower() in ("1", "true", "yes")
 
 
-API_KEY = os.getenv("YANDEX_API_KEY", "")
-FOLDER_ID = os.getenv("YANDEX_FOLDER_ID", "")
-LLM_PROVIDER = os.getenv("LLM_PROVIDER", "yandex").lower()
-GPT_MODEL = os.getenv("YANDEX_GPT_MODEL", "yandexgpt-5.1")
-IMAGE_MODEL = os.getenv("YANDEX_IMAGE_MODEL", "aliceai-image-art-3.0")
-GPT_URL = os.getenv("YANDEX_GPT_URL", "https://ai.api.cloud.yandex.net/foundationModels/v1/completion")
-IMAGE_URL = os.getenv("YANDEX_IMAGE_URL", "https://ai.api.cloud.yandex.net/v1/images/generations")
+def _env(name: str, default: str = "") -> str:
+    return os.getenv(name, "").strip() or default
+
+
+def _json(name: str) -> dict:
+    try:
+        value = json.loads(_env(name, "{}"))
+    except ValueError as exc:
+        raise RuntimeError(f"{name}: неверный JSON в .env") from exc
+    if not isinstance(value, dict):
+        raise RuntimeError(f"{name}: нужен JSON-объект")
+    return value
+
+
+def _url(value: str) -> str:
+    """Принимаем и базовый адрес, и полный путь метода."""
+    value = value.rstrip("/")
+    for tail in ("/chat/completions", "/images/generations"):
+        value = value.removesuffix(tail)
+    return value
+
+
+LLM_PROVIDER = _env("LLM_PROVIDER", "openai").lower()   # "mock" — без обращений к API
+
+def _endpoint(name, prefix, timeout, fallback=None):
+    url, key, model = _url(_env(f"{prefix}_BASE_URL")), _env(f"{prefix}_API_KEY"), _env(f"{prefix}_MODEL")
+    headers = {}
+    if not url and fallback and model:      # один провайдер на текст и картинки
+        url, key, headers = fallback.base_url, key or fallback.api_key, dict(fallback.headers)
+    headers.update({k: str(v) for k, v in _json(f"{prefix}_HEADERS").items()})
+    return Endpoint(name, url, key, model, int(_env(f"{prefix}_TIMEOUT", str(timeout))),
+                    headers, _json(f"{prefix}_EXTRA_BODY"), _flag(f"{prefix}_NO_KEY", "false"))
+
+
+TEXT = _endpoint("текст", "TEXT", 90)
+IMAGE = _endpoint("картинки", "IMAGE", 120, fallback=TEXT)
+TEXT_MAX_TOKENS = int(_env("TEXT_MAX_TOKENS", "6000"))
+# "images" — /images/generations, "chat" — картинка в ответе /chat/completions
+IMAGE_API = _env("IMAGE_API", "images").lower()
+# Допустимые размеры у модели картинок; "none" — не отправлять size вообще
+IMAGE_SIZES = [tuple(map(int, s.strip().split("x")))
+               for s in _env("IMAGE_SIZES", "1536x1024,1024x1536,1024x1024").split(",")
+               if s.strip().lower() != "none"]
+IMAGE_PROMPT_MAX = int(_env("IMAGE_PROMPT_MAX", "500"))
 
 ENABLE_IMAGES = _flag("ENABLE_IMAGES")
 ENABLE_PDF = _flag("ENABLE_PDF")
